@@ -763,7 +763,7 @@ describe('Omnibar with providers mounted through the slot', () => {
     'respiratory-rate-uuid': { value: 18, unit: 'breaths/min' },
     'karnofsky-uuid': { value: 90, unit: '%' },
   };
-  const words = (text: string) => text.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words = (text: string): Array<string> => text.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   /**
    * Answers the way the REST concept search does on the CIEL dictionary: a concept matches when
    * every word of `q` starts a word of one of its names, so "latest weight" matches nothing, and
@@ -863,7 +863,8 @@ describe('Omnibar with providers mounted through the slot', () => {
       { name: 'broken', meta: recordLane, component: withProviderBoundary(Broken) },
       { name: 'destinations', meta: navigateLane, component: withProviderBoundary(DestinationsProvider) },
     ]);
-    render(<Omnibar />);
+    // React 19 logs caught errors via defaultOnCaughtError unless onCaughtError handles them.
+    render(<Omnibar />, { onCaughtError: () => {} } as Parameters<typeof render>[1]);
 
     await user.type(screen.getByRole('combobox'), 'ward');
 

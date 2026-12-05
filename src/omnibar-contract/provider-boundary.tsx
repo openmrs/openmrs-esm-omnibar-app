@@ -49,7 +49,7 @@ export function withProviderBoundary(
   const Bounded: React.FC<Partial<OmnibarProviderProps>> = (props) => {
     const { t } = useTranslation();
     const { report } = props;
-    const lastTitle = useRef<string>();
+    const lastTitle = useRef<string | undefined>(undefined);
     const recordTitle = useCallback(
       (result: OmnibarReport) => {
         lastTitle.current = result.title;
