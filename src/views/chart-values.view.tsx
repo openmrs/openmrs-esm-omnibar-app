@@ -41,24 +41,38 @@ const valuesUrl = (patientUuid: string, conceptUuid: string, count: number) =>
     _count: String(count),
   })}`;
 
+type TranslateFlag = (key: string, defaultValue: string) => string;
+
 /** Interpretation codes from the FHIR v3 ObservationInterpretation system that O3 writes. */
-const flagKeys: Record<string, [string, string]> = {
-  H: ['flagHigh', 'High'],
-  HH: ['flagCriticallyHigh', 'Critically high'],
-  HU: ['flagCriticallyHigh', 'Critically high'],
-  L: ['flagLow', 'Low'],
-  LL: ['flagCriticallyLow', 'Critically low'],
-  LU: ['flagCriticallyLow', 'Critically low'],
-  A: ['flagAbnormal', 'Abnormal'],
-  AA: ['flagCriticallyAbnormal', 'Critically abnormal'],
-};
+function translateFlag(code: string, t: TranslateFlag): string | undefined {
+  switch (code) {
+    case 'H':
+      return t('flagHigh', 'High');
+    case 'HH':
+    case 'HU':
+      return t('flagCriticallyHigh', 'Critically high');
+    case 'L':
+      return t('flagLow', 'Low');
+    case 'LL':
+    case 'LU':
+      return t('flagCriticallyLow', 'Critically low');
+    case 'A':
+      return t('flagAbnormal', 'Abnormal');
+    case 'AA':
+      return t('flagCriticallyAbnormal', 'Critically abnormal');
+    default:
+      return undefined;
+  }
+}
+
 const criticalFlags = new Set(['HH', 'HU', 'LL', 'LU', 'AA']);
 
 function flagOf(obs: FhirObservation): string | undefined {
   for (const interpretation of obs.interpretation ?? []) {
     for (const coding of interpretation.coding ?? []) {
-      if (coding.code && flagKeys[coding.code.toUpperCase()]) {
-        return coding.code.toUpperCase();
+      const code = coding.code?.toUpperCase();
+      if (code && translateFlag(code, (_, fallback) => fallback)) {
+        return code;
       }
     }
   }
@@ -195,7 +209,7 @@ const ChartValuesView: React.FC<OmnibarViewProps> = ({ query, context, reportSta
             .map(({ obs }) => ({ time: new Date(obs.effectiveDateTime).getTime(), value: obs.valueQuantity.value }))
             .reverse();
           const total = typeof bundle?.total === 'number' ? bundle.total : rows.length;
-          const flagLabel = (flag?: string) => (flag ? t(flagKeys[flag][0], flagKeys[flag][1]) : null);
+          const flagLabel = (flag?: string) => (flag ? (translateFlag(flag, t) ?? null) : null);
           return (
             <article key={concept.uuid} className={styles.concept} aria-labelledby={`concept-${concept.uuid}`}>
               <h4 id={`concept-${concept.uuid}`} className={styles.conceptName} dir="auto">

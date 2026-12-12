@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type FetchResponse, getDefaultsFromConfigSchema, openmrsFetch, useConfig } from '@openmrs/esm-framework';
 import { configSchema, type OmnibarConfig } from '../config-schema';
 import { type OmnibarViewProps, type OmnibarViewState } from '../omnibar-contract';
+import en from '../../translations/en.json';
 import ChartValuesView from './chart-values.view';
 
 const humprey = '8673ee4f-e2ab-4077-ba55-4980f408773e';
@@ -99,6 +100,34 @@ describe('the chart values view', () => {
     expect(screen.queryByRole('article', { name: 'CD4 %' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     await waitFor(() => expect(states.at(-1)).toBe('ready'));
+  });
+
+  it('shows every observation interpretation flag and keeps its key in en.json', async () => {
+    const cases: Array<[string, keyof typeof en, string]> = [
+      ['H', 'flagHigh', 'High'],
+      ['HH', 'flagCriticallyHigh', 'Critically high'],
+      ['HU', 'flagCriticallyHigh', 'Critically high'],
+      ['L', 'flagLow', 'Low'],
+      ['LL', 'flagCriticallyLow', 'Critically low'],
+      ['LU', 'flagCriticallyLow', 'Critically low'],
+      ['A', 'flagAbnormal', 'Abnormal'],
+      ['AA', 'flagCriticallyAbnormal', 'Critically abnormal'],
+    ];
+    for (const [, key, label] of cases) {
+      expect(en[key]).toBe(label);
+    }
+    server([cd4Count], {
+      'cd4-count': cases.map(([code], index) =>
+        obs(`flag-${code}`, 'cd4-count', 100 + index, `2026-09-0${index + 1}T10:00:00Z`, code),
+      ),
+    });
+    mountView('cd4');
+
+    const card = await screen.findByRole('article', { name: 'CD4 count' });
+    const rows = within(card).getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.textContent)).toEqual(
+      cases.map(([, , label], index) => expect.stringContaining(`${100 + index} cells/mm3${label}`)),
+    );
   });
 
   it('shows a set’s members when the query names the set', async () => {
