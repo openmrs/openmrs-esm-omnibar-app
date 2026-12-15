@@ -1,5 +1,7 @@
 # Omnibar provider contract
 
+> **Moved.** Copy this folder from esm-core instead, at [`packages/apps/esm-omnibar-app/src/omnibar-contract/`](https://github.com/openmrs/openmrs-esm-core/tree/main/packages/apps/esm-omnibar-app/src/omnibar-contract). This is the version from before the move and is no longer updated.
+
 Everything an app needs to add results to the O3 omnibar: the types, `withProviderBoundary`, and the helpers the host uses too. The full contract is in the omnibar repo, `docs/design/omnibar-provider-contract.md`.
 
 **Copy this folder; bump only with the host.**
