@@ -1,5 +1,7 @@
 # esm-omnibar-app
 
+**This repo is archived.** The omnibar now lives in esm-core as [`packages/apps/esm-omnibar-app`](https://github.com/openmrs/openmrs-esm-core/tree/main/packages/apps/esm-omnibar-app), published as `@openmrs/esm-omnibar-app` with the rest of core. Send changes there. The provider contract moved too, to [`docs/provider-contract.md`](https://github.com/openmrs/openmrs-esm-core/blob/main/packages/apps/esm-omnibar-app/docs/provider-contract.md). The design notes, decisions and briefs stay here for reference, and the rest of this README describes the omnibar before the move.
+
 A contextually-aware “omnibar” for OpenMRS 3: one always-visible field where users simply ask the EMR for what they want. Summon it from anywhere with Ctrl K (⌘K on Mac), or with `/` for a command.
 
 **Status:** prototype, running live on an O3 3.8.0-rc.2 sandbox at [o3.pgb.md](https://o3.pgb.md/openmrs/spa), where you can try it yourself: log in as `demo` with the password `Omnibar1!`. It type-checks, lints, builds and passes its unit tests.
