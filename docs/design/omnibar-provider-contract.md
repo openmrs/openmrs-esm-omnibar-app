@@ -1,5 +1,7 @@
 # Omnibar provider contract, version 1
 
+> **Moved.** The provider contract now lives in esm-core, at [`packages/apps/esm-omnibar-app/docs/provider-contract.md`](https://github.com/openmrs/openmrs-esm-core/blob/main/packages/apps/esm-omnibar-app/docs/provider-contract.md). This is the version from before the move, kept for reference and no longer updated.
+
 Any O3 app can add rows to the omnibar by registering one extension, a **provider**, in `omnibar-providers-slot`. This page is the contract between that provider and the omnibar (the host). The source of truth is [`src/omnibar-contract/types.ts`](../../src/omnibar-contract/types.ts); this page follows it.
 
 - **Version:** `OMNIBAR_CONTRACT_VERSION = 1`
